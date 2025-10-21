@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from uuid import UUID
+from datetime import datetime
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -92,8 +93,29 @@ def test_get_todo_returns_created_item(client: TestClient) -> None:
 
     assert response.status_code == 200
     payload = response.json()
+    expected_fields = {
+        "id",
+        "title",
+        "description",
+        "is_completed",
+        "priority",
+        "created_at",
+        "updated_at",
+    }
+    assert set(payload) == expected_fields
     assert payload["id"] == created["id"]
     assert payload["title"] == "Read specs"
+    assert payload["description"] is None
+    assert payload["is_completed"] is False
+    assert payload["priority"] == PriorityLevel.medium.value
+    assert payload["created_at"] == created["created_at"]
+    assert payload["updated_at"] == created["updated_at"]
+
+    created_dt = datetime.fromisoformat(payload["created_at"])
+    updated_dt = datetime.fromisoformat(payload["updated_at"])
+    assert created_dt == datetime.fromisoformat(created["created_at"])
+    assert updated_dt == datetime.fromisoformat(created["updated_at"])
+    assert abs((updated_dt - created_dt).total_seconds()) < 1
 
 
 def test_list_todos_supports_completion_filter(client: TestClient) -> None:
@@ -168,11 +190,12 @@ def test_delete_todo_removes_record(client: TestClient, db_session: Session) -> 
     assert db_session.get(Todo, todo_id) is None
 
 
-def test_get_missing_todo_returns_404(client: TestClient) -> None:
-    response = client.get("/todos/00000000-0000-0000-0000-000000000000")
+def test_get_unknown_todo_returns_documented_404_payload(client: TestClient) -> None:
+    missing_id = uuid4()
+    response = client.get(f"/todos/{missing_id}")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Todo not found"
+    assert response.json() == {"detail": "Todo not found"}
 
 
 def test_create_todo_rejects_invalid_title(client: TestClient) -> None:
