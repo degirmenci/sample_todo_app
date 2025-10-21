@@ -148,6 +148,24 @@ def test_update_todo_partial_fields(client: TestClient) -> None:
     assert payload["priority"] == PriorityLevel.low.value
 
 
+def test_update_todo_rejects_invalid_priority(client: TestClient, db_session: Session) -> None:
+    created = client.post("/todos", json={"title": "Clarify requirements"}).json()
+    todo_id = UUID(created["id"])
+
+    response = client.patch(
+        f"/todos/{created['id']}",
+        json={"priority": "urgent"},
+    )
+
+    assert response.status_code == 400
+    expected_detail = (
+        "Unsupported priority 'urgent'. "
+        "Allowed values: low, medium, high."
+    )
+    assert response.json()["detail"] == expected_detail
+    assert db_session.get(Todo, todo_id).priority == PriorityLevel.medium
+
+
 def test_complete_todo_marks_item_done(client: TestClient) -> None:
     created = client.post("/todos", json={"title": "Write unit tests"}).json()
 

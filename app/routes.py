@@ -70,6 +70,20 @@ def update_todo(todo_id: UUID, payload: TodoUpdate, session: SessionDep) -> Todo
 
     updated_fields = payload.model_dump(exclude_unset=True)
 
+    if "priority" in updated_fields:
+        priority_value = updated_fields["priority"]
+        if priority_value is not None:
+            try:
+                normalized_priority = PriorityLevel(priority_value)
+            except ValueError as exc:
+                allowed_values = ", ".join(level.value for level in PriorityLevel)
+                detail = (
+                    f"Unsupported priority '{priority_value}'. "
+                    f"Allowed values: {allowed_values}."
+                )
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail) from exc
+            updated_fields["priority"] = normalized_priority
+
     for field_name, value in updated_fields.items():
         setattr(todo, field_name, value)
 

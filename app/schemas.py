@@ -30,7 +30,7 @@ class TodoUpdate(BaseModel):
     title: str | None = Field(None, min_length=1, max_length=120)
     description: str | None = None
     is_completed: bool | None = None
-    priority: PriorityLevel | None = None
+    priority: PriorityLevel | str | None = None
 
 
 class TodoRead(BaseModel):
