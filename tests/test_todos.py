@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from uuid import UUID
+from datetime import datetime
+import re
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -85,15 +87,41 @@ def test_create_todo_success(client: TestClient) -> None:
     assert "id" in payload
 
 
-def test_get_todo_returns_created_item(client: TestClient) -> None:
+TIMESTAMP_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{6})?")
+
+
+def _assert_timestamp_is_isoformat(value: str) -> datetime:
+    """Helper to validate timestamp serialization."""
+    assert TIMESTAMP_PATTERN.fullmatch(value) is not None
+    return datetime.fromisoformat(value)
+
+
+def test_get_todo_returns_complete_payload(client: TestClient) -> None:
     created = client.post("/todos", json={"title": "Read specs"}).json()
 
     response = client.get(f"/todos/{created['id']}")
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["id"] == created["id"]
+    expected_fields = {
+        "id",
+        "title",
+        "description",
+        "is_completed",
+        "priority",
+        "created_at",
+        "updated_at",
+    }
+    assert set(payload) == expected_fields
+    assert UUID(payload["id"]) == UUID(created["id"])
     assert payload["title"] == "Read specs"
+    assert payload["description"] is None
+    assert payload["is_completed"] is False
+    assert payload["priority"] == PriorityLevel.medium.value
+
+    created_at = _assert_timestamp_is_isoformat(payload["created_at"])
+    updated_at = _assert_timestamp_is_isoformat(payload["updated_at"])
+    assert updated_at >= created_at
 
 
 def test_list_todos_supports_completion_filter(client: TestClient) -> None:
@@ -168,11 +196,13 @@ def test_delete_todo_removes_record(client: TestClient, db_session: Session) -> 
     assert db_session.get(Todo, todo_id) is None
 
 
-def test_get_missing_todo_returns_404(client: TestClient) -> None:
-    response = client.get("/todos/00000000-0000-0000-0000-000000000000")
+def test_get_todo_unknown_id_returns_documented_404_payload(client: TestClient) -> None:
+    missing_id = uuid4()
+
+    response = client.get(f"/todos/{missing_id}")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Todo not found"
+    assert response.json() == {"detail": "Todo not found"}
 
 
 def test_create_todo_rejects_invalid_title(client: TestClient) -> None:
