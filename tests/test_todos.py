@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from uuid import UUID
+from datetime import datetime
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -85,15 +86,46 @@ def test_create_todo_success(client: TestClient) -> None:
     assert "id" in payload
 
 
-def test_get_todo_returns_created_item(client: TestClient) -> None:
+def test_get_todo_returns_complete_payload(client: TestClient) -> None:
     created = client.post("/todos", json={"title": "Read specs"}).json()
 
     response = client.get(f"/todos/{created['id']}")
 
     assert response.status_code == 200
     payload = response.json()
+    expected_fields = {
+        "id",
+        "title",
+        "description",
+        "is_completed",
+        "priority",
+        "created_at",
+        "updated_at",
+    }
+    assert set(payload) == expected_fields
     assert payload["id"] == created["id"]
     assert payload["title"] == "Read specs"
+    assert payload["description"] is None
+    assert payload["is_completed"] is False
+    assert payload["priority"] == PriorityLevel.medium.value
+    assert payload["created_at"] == created["created_at"]
+    assert payload["updated_at"] == created["updated_at"]
+
+
+def test_get_todo_serializes_datetimes(client: TestClient) -> None:
+    created = client.post("/todos", json={"title": "Capture timestamps"}).json()
+
+    response = client.get(f"/todos/{created['id']}")
+
+    assert response.status_code == 200
+    payload = response.json()
+
+    for field_name in ("created_at", "updated_at"):
+        value = payload[field_name]
+        assert isinstance(value, str)
+        assert value == created[field_name]
+        parsed = datetime.fromisoformat(value)
+        assert isinstance(parsed, datetime)
 
 
 def test_list_todos_supports_completion_filter(client: TestClient) -> None:
@@ -169,10 +201,12 @@ def test_delete_todo_removes_record(client: TestClient, db_session: Session) -> 
 
 
 def test_get_missing_todo_returns_404(client: TestClient) -> None:
-    response = client.get("/todos/00000000-0000-0000-0000-000000000000")
+    missing_id = uuid4()
+
+    response = client.get(f"/todos/{missing_id}")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Todo not found"
+    assert response.json() == {"detail": "Todo not found"}
 
 
 def test_create_todo_rejects_invalid_title(client: TestClient) -> None:
