@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from uuid import UUID
+from datetime import datetime
+import re
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -85,15 +87,52 @@ def test_create_todo_success(client: TestClient) -> None:
     assert "id" in payload
 
 
-def test_get_todo_returns_created_item(client: TestClient) -> None:
-    created = client.post("/todos", json={"title": "Read specs"}).json()
+def _assert_timestamp_format(timestamp: str) -> None:
+    """Validate timestamp strings adhere to the documented ISO 8601 format."""
+    timestamp_pattern = re.compile(
+        r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?$"
+    )
+    assert timestamp_pattern.match(timestamp), f"Unexpected timestamp format: {timestamp}"
+    normalized = timestamp.replace("Z", "+00:00")
+    # datetime.fromisoformat handles offsets and bare UTC timestamps interchangeably.
+    datetime.fromisoformat(normalized)
+
+
+def test_get_todo_returns_complete_payload(client: TestClient) -> None:
+    created = client.post(
+        "/todos",
+        json={
+            "title": "Read specs",
+            "description": "Document expectations",
+            "priority": PriorityLevel.high.value,
+        },
+    ).json()
 
     response = client.get(f"/todos/{created['id']}")
 
     assert response.status_code == 200
     payload = response.json()
+    expected_fields = {
+        "id",
+        "title",
+        "description",
+        "is_completed",
+        "priority",
+        "created_at",
+        "updated_at",
+    }
+    assert set(payload) == expected_fields
     assert payload["id"] == created["id"]
     assert payload["title"] == "Read specs"
+    assert payload["description"] == "Document expectations"
+    assert payload["priority"] == PriorityLevel.high.value
+    assert payload["is_completed"] is False
+    for timestamp_field in ("created_at", "updated_at"):
+        _assert_timestamp_format(payload[timestamp_field])
+    # Confirm timestamps survive round-trip parsing.
+    first_seen = datetime.fromisoformat(payload["created_at"].replace("Z", "+00:00"))
+    second_seen = datetime.fromisoformat(payload["updated_at"].replace("Z", "+00:00"))
+    assert second_seen >= first_seen
 
 
 def test_list_todos_supports_completion_filter(client: TestClient) -> None:
@@ -168,11 +207,11 @@ def test_delete_todo_removes_record(client: TestClient, db_session: Session) -> 
     assert db_session.get(Todo, todo_id) is None
 
 
-def test_get_missing_todo_returns_404(client: TestClient) -> None:
-    response = client.get("/todos/00000000-0000-0000-0000-000000000000")
+def test_get_missing_todo_returns_documented_payload(client: TestClient) -> None:
+    response = client.get(f"/todos/{uuid4()}")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Todo not found"
+    assert response.json() == {"detail": "Todo not found"}
 
 
 def test_create_todo_rejects_invalid_title(client: TestClient) -> None:
