@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from uuid import UUID
+from datetime import datetime
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -92,8 +93,29 @@ def test_get_todo_returns_created_item(client: TestClient) -> None:
 
     assert response.status_code == 200
     payload = response.json()
+    expected_fields = {
+        "id",
+        "title",
+        "description",
+        "is_completed",
+        "priority",
+        "created_at",
+        "updated_at",
+    }
+    assert set(payload.keys()) == expected_fields
     assert payload["id"] == created["id"]
     assert payload["title"] == "Read specs"
+    assert payload["description"] == created["description"]
+    assert payload["is_completed"] == created["is_completed"]
+    assert payload["priority"] == created["priority"]
+    # Ensure datetime fields are serialized as ISO 8601 strings.
+    for field in ("created_at", "updated_at"):
+        timestamp = payload[field]
+        assert isinstance(timestamp, str)
+        parsed = datetime.fromisoformat(timestamp)
+        assert isinstance(parsed, datetime)
+    assert payload["created_at"] == created["created_at"]
+    assert payload["updated_at"] == created["updated_at"]
 
 
 def test_list_todos_supports_completion_filter(client: TestClient) -> None:
@@ -169,10 +191,10 @@ def test_delete_todo_removes_record(client: TestClient, db_session: Session) -> 
 
 
 def test_get_missing_todo_returns_404(client: TestClient) -> None:
-    response = client.get("/todos/00000000-0000-0000-0000-000000000000")
+    response = client.get(f"/todos/{uuid4()}")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Todo not found"
+    assert response.json() == {"detail": "Todo not found"}
 
 
 def test_create_todo_rejects_invalid_title(client: TestClient) -> None:
