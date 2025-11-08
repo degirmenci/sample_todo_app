@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from collections.abc import Iterator
 from uuid import UUID
 
@@ -86,14 +87,38 @@ def test_create_todo_success(client: TestClient) -> None:
 
 
 def test_get_todo_returns_created_item(client: TestClient) -> None:
-    created = client.post("/todos", json={"title": "Read specs"}).json()
+    created = client.post(
+        "/todos",
+        json={
+            "title": "Read specs",
+            "description": "Details matter",
+            "priority": PriorityLevel.medium.value,
+        },
+    ).json()
 
     response = client.get(f"/todos/{created['id']}")
 
     assert response.status_code == 200
     payload = response.json()
+    assert set(payload) == {
+        "id",
+        "title",
+        "description",
+        "is_completed",
+        "priority",
+        "created_at",
+        "updated_at",
+    }
     assert payload["id"] == created["id"]
     assert payload["title"] == "Read specs"
+    assert payload["description"] == "Details matter"
+    assert payload["is_completed"] is False
+    assert payload["priority"] == PriorityLevel.medium.value
+
+    for field_name in ("created_at", "updated_at"):
+        timestamp = payload[field_name]
+        parsed = datetime.fromisoformat(timestamp)
+        assert parsed.isoformat() == timestamp
 
 
 def test_list_todos_supports_completion_filter(client: TestClient) -> None:
@@ -168,11 +193,13 @@ def test_delete_todo_removes_record(client: TestClient, db_session: Session) -> 
     assert db_session.get(Todo, todo_id) is None
 
 
-def test_get_missing_todo_returns_404(client: TestClient) -> None:
-    response = client.get("/todos/00000000-0000-0000-0000-000000000000")
+def test_get_todo_unknown_id_returns_documented_404_payload(client: TestClient) -> None:
+    missing_todo_id = "deadbeef-dead-beef-dead-beefdeadbeef"
+
+    response = client.get(f"/todos/{missing_todo_id}")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Todo not found"
+    assert response.json() == {"detail": "Todo not found"}
 
 
 def test_create_todo_rejects_invalid_title(client: TestClient) -> None:
