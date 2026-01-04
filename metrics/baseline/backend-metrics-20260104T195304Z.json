@@ -1,0 +1,13 @@
+{
+  "collected_at": "2026-01-04T19:53:04.754755Z",
+  "metrics": {
+    "lint_findings": 0,
+    "average_cyclomatic_complexity": 1.32,
+    "high_complexity_blocks": 0,
+    "docstring_coverage_pct": 63.16,
+    "docstring_documented": 12,
+    "docstring_total": 19,
+    "todo_comment_count": 0,
+    "test_coverage_pct": 96.4
+  }
+}
