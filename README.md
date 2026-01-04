@@ -26,6 +26,7 @@ FastAPI-powered todo API backed by SQLite and SQLModel. The service offers fully
 - Lint: `uv run ruff check .`
 - Format (optional): `uv run ruff format .`
 - Tests (includes coverage): `uv run pytest`
+- Code health baseline: `uv run python scripts/collect_code_health_metrics.py --include-tests --output metrics/code_health_baseline.json`
 
 ## API Reference
 
