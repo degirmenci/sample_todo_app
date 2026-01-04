@@ -1,0 +1,35 @@
+{
+  "collected_at": "2026-01-04T23:34:07.638359+00:00",
+  "lint": {
+    "tool": "ruff",
+    "return_code": 0,
+    "total_violations": 0,
+    "violations_by_prefix": {}
+  },
+  "tests": {
+    "tool": "pytest",
+    "return_code": 0,
+    "tests_passed": true,
+    "percent_covered": 96.42857142857143,
+    "covered_lines": 135,
+    "num_statements": 140,
+    "skipped": 5,
+    "database_percent_covered": 72.22222222222223
+  },
+  "types": {
+    "tool": "mypy",
+    "return_code": 0,
+    "success": true,
+    "error_count": 0,
+    "errors": [],
+    "summary": "Success: no issues found in 6 source files"
+  },
+  "complexity": {
+    "tool": "radon",
+    "average_mi": 70.53,
+    "worst_mi": 47.09,
+    "high_complexity_blocks": [],
+    "high_complexity_count": 0
+  },
+  "notes": "Refresh metrics via `uv run python scripts/collect_quality_metrics.py`."
+}

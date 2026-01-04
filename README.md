@@ -108,6 +108,16 @@ FastAPI-powered todo API backed by SQLite and SQLModel. The service offers fully
 ├── NEXT_TASKS.MD
 ```
 
+## Quality Instrumentation (Manual)
+
+Until workflow permissions are restored, run the aggregated quality checks locally:
+
+```bash
+uv run python scripts/collect_quality_metrics.py
+```
+
+The command snapshots lint debt, test coverage, mypy results, and Radon maintainability scores into `metrics/quality_metrics.json`. See `docs/quality_metrics.md` for details.
+
 ## CI
 
 Automated checks run via GitHub Actions (`.github/workflows/ci.yml`) performing dependency sync, linting, and tests on each push and pull request.
