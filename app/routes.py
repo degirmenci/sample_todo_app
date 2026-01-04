@@ -56,7 +56,7 @@ def list_todos(
         statement = statement.where(Todo.is_completed == is_completed)
     if priority is not None:
         statement = statement.where(Todo.priority == priority)
-    return session.exec(statement).all()
+    return list(session.exec(statement))
 
 
 @router.get("/{todo_id}", response_model=TodoRead)
