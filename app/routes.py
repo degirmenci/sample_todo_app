@@ -11,7 +11,14 @@ from sqlmodel import Session, select
 
 from .database import get_session
 from .models import PriorityLevel, Todo
-from .schemas import TodoCreate, TodoRead, TodoUpdate
+from .rfc_generator import generate_rfc_document
+from .schemas import (
+    RfcDraftRequest,
+    RfcDraftResponse,
+    TodoCreate,
+    TodoRead,
+    TodoUpdate,
+)
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 
@@ -100,3 +107,14 @@ def complete_todo(todo_id: UUID, session: SessionDep) -> Todo:
     session.commit()
     session.refresh(todo)
     return todo
+
+
+@router.post("/skills/rfc-draft", response_model=RfcDraftResponse)
+def create_rfc_draft(payload: RfcDraftRequest) -> RfcDraftResponse:
+    """Generate an RFC draft for a requested feature."""
+    document = generate_rfc_document(
+        feature_name=payload.feature_name,
+        problem_statement=payload.problem_statement,
+        proposal_count=payload.proposal_count,
+    )
+    return RfcDraftResponse(**document)
