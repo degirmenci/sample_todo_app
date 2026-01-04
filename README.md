@@ -78,6 +78,34 @@ FastAPI-powered todo API backed by SQLite and SQLModel. The service offers fully
 
 - **POST** `/todos/{todo_id}/complete` → Marks todo as complete and returns updated resource.
 
+### Generate RFC Draft
+
+- **POST** `/todos/skills/rfc-draft`
+- **Request**:
+  ```json
+  {
+    "feature_name": "Skill Version Compare",
+    "problem_statement": "Operators can't detect regressions across skill versions quickly.",
+    "proposal_count": 2
+  }
+  ```
+- **Response** `200`:
+  ```json
+  {
+    "recommended_option": "Instrumented Comparison Dashboards",
+    "summary": "...",
+    "background": "...",
+    "proposal": "...",
+    "alternatives": "...",
+    "impact": "...",
+    "risks": "...",
+    "open_questions": "...",
+    "decision_log": "...",
+    "timeline": "...",
+    "resources": "..."
+  }
+  ```
+
 ## Smoke Test Checklist
 
 1. `uv sync --dev`

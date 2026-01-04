@@ -45,3 +45,27 @@ class TodoRead(BaseModel):
     priority: PriorityLevel
     created_at: datetime
     updated_at: datetime
+
+
+class RfcDraftRequest(BaseModel):
+    """Payload for generating an RFC draft."""
+
+    feature_name: str = Field(..., min_length=3, max_length=120)
+    problem_statement: str = Field(..., min_length=15)
+    proposal_count: int = Field(default=2, ge=1, le=3)
+
+
+class RfcDraftResponse(BaseModel):
+    """Structured sections returned by the RFC draft generator."""
+
+    recommended_option: str
+    summary: str
+    background: str
+    proposal: str
+    alternatives: str
+    impact: str
+    risks: str
+    open_questions: str
+    decision_log: str
+    timeline: str
+    resources: str
