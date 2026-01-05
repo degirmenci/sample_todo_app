@@ -27,6 +27,16 @@ FastAPI-powered todo API backed by SQLite and SQLModel. The service offers fully
 - Format (optional): `uv run ruff format .`
 - Tests (includes coverage): `uv run pytest`
 
+## Quality Instrumentation
+
+Manual baseline metrics are available via the quality instrumentation script while CI workflow permissions are pending.
+
+1. Ensure dependencies are installed: `uv sync --dev`
+2. Generate the baseline report: `uv run --group dev python scripts/collect_quality_metrics.py`
+3. Review the detailed metrics in `reports/quality_metrics.json` and the KR-focused baseline in `reports/backend_quality_baseline.json`
+
+The script captures lint violations, cyclomatic complexity, maintainability index, strict type-checking errors, docstring coverage, and test coverage so the team can track progress against the Objective's Key Results.
+
 ## API Reference
 
 ### Create Todo

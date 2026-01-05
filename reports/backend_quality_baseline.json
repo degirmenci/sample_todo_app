@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-01-05T00:45:39.481823+00:00",
+  "signals": {
+    "lint_guardrail": {
+      "metric": "lint.violations",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev ruff check app tests --output-format json"
+      },
+      "baseline": {
+        "value": 0,
+        "unit": "violations",
+        "violation_codes": {}
+      }
+    },
+    "type_safety": {
+      "metric": "type_checking.error_count",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev mypy --hide-error-context --strict app"
+      },
+      "baseline": {
+        "value": 2,
+        "unit": "errors",
+        "summary": "Found 2 errors in 2 files (checked 6 source files)",
+        "sample_errors": [
+          "app/routes.py:59: error: Incompatible return value type (got \"Sequence[Todo]\", expected \"list[Todo]\")  [return-value]",
+          "app/main.py:14: error: Function is missing a return type annotation  [no-untyped-def]"
+        ]
+      }
+    },
+    "docstring_coverage": {
+      "metric": "docstrings.coverage",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev interrogate app --config pyproject.toml --fail-under 0 -v"
+      },
+      "baseline": {
+        "value": 70.8,
+        "unit": "percent",
+        "missing_count": 7
+      }
+    },
+    "maintainability_routes": {
+      "metric": "maintainability.mi",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev radon mi app/routes.py -j"
+      },
+      "baseline": {
+        "value": 47.09,
+        "unit": "mi",
+        "rank": "A"
+      }
+    },
+    "maintainability_schemas": {
+      "metric": "maintainability.mi",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev radon mi app/schemas.py -j"
+      },
+      "baseline": {
+        "value": 52.45,
+        "unit": "mi",
+        "rank": "A"
+      }
+    },
+    "complexity_guardrail": {
+      "metric": "complexity.max",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev radon cc app -j -s"
+      },
+      "baseline": {
+        "highest_observed": 3.0,
+        "average_complexity": 1.32,
+        "functions_analyzed": 19,
+        "unit": "cc score",
+        "over_threshold": 0,
+        "threshold": 5.0
+      }
+    },
+    "database_coverage": {
+      "metric": "tests.module_coverage",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev pytest --override-ini addopts= --cov=app --cov-report term --cov-report json:reports/coverage.json"
+      },
+      "baseline": {
+        "value": 72.22,
+        "unit": "percent",
+        "missing_lines": 5
+      }
+    },
+    "overall_test_coverage": {
+      "metric": "tests.coverage",
+      "collector": {
+        "type": "python-module",
+        "command": "uv run --group dev pytest --override-ini addopts= --cov=app --cov-report term --cov-report json:reports/coverage.json"
+      },
+      "baseline": {
+        "value": 96.4,
+        "unit": "percent",
+        "status_code": 0
+      }
+    }
+  }
+}

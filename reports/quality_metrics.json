@@ -1,0 +1,104 @@
+{
+  "generated_at": "2026-01-05T00:45:39.481823+00:00",
+  "metrics": {
+    "lint": {
+      "violations": 0,
+      "violation_codes": {}
+    },
+    "complexity": {
+      "functions_analyzed": 19,
+      "average_complexity": 1.32,
+      "over_threshold": 0,
+      "threshold": 5,
+      "top_functions": [
+        {
+          "name": "get_engine",
+          "complexity": 3.0,
+          "rank": "A",
+          "file": "app/database.py"
+        },
+        {
+          "name": "list_todos",
+          "complexity": 3.0,
+          "rank": "A",
+          "file": "app/routes.py"
+        },
+        {
+          "name": "_get_todo_or_404",
+          "complexity": 2.0,
+          "rank": "A",
+          "file": "app/routes.py"
+        },
+        {
+          "name": "update_todo",
+          "complexity": 2.0,
+          "rank": "A",
+          "file": "app/routes.py"
+        },
+        {
+          "name": "lifespan",
+          "complexity": 1.0,
+          "rank": "A",
+          "file": "app/main.py"
+        }
+      ]
+    },
+    "maintainability": {
+      "files_analyzed": 6,
+      "average_mi": 70.53,
+      "lowest_files": [
+        {
+          "file": "app/routes.py",
+          "mi": 47.09,
+          "rank": "A"
+        },
+        {
+          "file": "app/schemas.py",
+          "mi": 52.45,
+          "rank": "A"
+        },
+        {
+          "file": "app/database.py",
+          "mi": 60.77,
+          "rank": "A"
+        },
+        {
+          "file": "app/models.py",
+          "mi": 62.9,
+          "rank": "A"
+        },
+        {
+          "file": "app/main.py",
+          "mi": 100.0,
+          "rank": "A"
+        }
+      ]
+    },
+    "type_checking": {
+      "error_count": 2,
+      "summary": "Found 2 errors in 2 files (checked 6 source files)",
+      "sample": [
+        "app/routes.py:59: error: Incompatible return value type (got \"Sequence[Todo]\", expected \"list[Todo]\")  [return-value]",
+        "app/main.py:14: error: Function is missing a return type annotation  [no-untyped-def]"
+      ]
+    },
+    "docstrings": {
+      "coverage": 70.8,
+      "missing_count": 7
+    },
+    "tests": {
+      "status_code": 0,
+      "coverage": 96.4,
+      "module_coverage": {
+        "app/database.py": 72.22,
+        "app/routes.py": 100.0,
+        "app/main.py": 100.0
+      },
+      "module_missing": {
+        "app/database.py": 5,
+        "app/routes.py": 0,
+        "app/main.py": 0
+      }
+    }
+  }
+}
